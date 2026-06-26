@@ -3,11 +3,11 @@ name: Engineering Kanban (shared)
 on:
   workflow_call:
     inputs:
-      issue-url:
+      issue_url:
         description: URL of the issue to add (empty string if not an issue event)
         type: string
         default: ''
-      pr-url:
+      pr_url:
         description: URL of the PR to add (empty string if not a PR event)
         type: string
         default: ''
@@ -28,12 +28,12 @@ jobs:
           owner: zitadel
 
       - name: Add issue to kanban
-        if: inputs.issue-url != ''
+        if: inputs.issue_url != ''
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           ITEM_ID=$(gh project item-add 15 --owner zitadel \
-            --url "${{ inputs.issue-url }}" --format json | jq -r '.id')
+            --url "${{ inputs.issue_url }}" --format json | jq -r '.id')
           gh project item-edit \
             --project-id "PVT_kwDOBCxI8c4Bbg8_" \
             --id "$ITEM_ID" \
@@ -41,12 +41,12 @@ jobs:
             --single-select-option-id "2cd48e0f"
 
       - name: Add PR to kanban
-        if: inputs.pr-url != ''
+        if: inputs.pr_url != ''
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           ITEM_ID=$(gh project item-add 15 --owner zitadel \
-            --url "${{ inputs.pr-url }}" --format json | jq -r '.id')
+            --url "${{ inputs.pr_url }}" --format json | jq -r '.id')
           gh project item-edit \
             --project-id "PVT_kwDOBCxI8c4Bbg8_" \
             --id "$ITEM_ID" \
