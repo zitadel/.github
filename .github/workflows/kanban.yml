@@ -11,6 +11,11 @@ on:
         description: URL of the PR to add (empty string if not a PR event)
         type: string
         default: ''
+    secrets:
+      PROJECT_APP_ID:
+        required: true
+      PROJECT_APP_PRIVATE_KEY:
+        required: true
 
 permissions:
   contents: read
@@ -31,9 +36,10 @@ jobs:
         if: inputs.issue_url != ''
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          ISSUE_URL: ${{ inputs.issue_url }}
         run: |
           ITEM_ID=$(gh project item-add 15 --owner zitadel \
-            --url "${{ inputs.issue_url }}" --format json | jq -r '.id')
+            --url "$ISSUE_URL" --format json | jq -r '.id')
           gh project item-edit \
             --project-id "PVT_kwDOBCxI8c4Bbg8_" \
             --id "$ITEM_ID" \
@@ -44,9 +50,10 @@ jobs:
         if: inputs.pr_url != ''
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_URL: ${{ inputs.pr_url }}
         run: |
           ITEM_ID=$(gh project item-add 15 --owner zitadel \
-            --url "${{ inputs.pr_url }}" --format json | jq -r '.id')
+            --url "$PR_URL" --format json | jq -r '.id')
           gh project item-edit \
             --project-id "PVT_kwDOBCxI8c4Bbg8_" \
             --id "$ITEM_ID" \
