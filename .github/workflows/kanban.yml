@@ -1,0 +1,61 @@
+name: Engineering Kanban (shared)
+
+on:
+  workflow_call:
+    inputs:
+      issue_url:
+        description: URL of the issue to add (empty string if not an issue event)
+        type: string
+        default: ''
+      pr_url:
+        description: URL of the PR to add (empty string if not a PR event)
+        type: string
+        default: ''
+    secrets:
+      PROJECT_APP_ID:
+        required: true
+      PROJECT_APP_PRIVATE_KEY:
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  add-to-project:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate project app token
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.PROJECT_APP_ID }}
+          private-key: ${{ secrets.PROJECT_APP_PRIVATE_KEY }}
+          owner: zitadel
+
+      - name: Add issue to kanban
+        if: inputs.issue_url != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          ISSUE_URL: ${{ inputs.issue_url }}
+        run: |
+          ITEM_ID=$(gh project item-add 15 --owner zitadel \
+            --url "$ISSUE_URL" --format json | jq -r '.id')
+          gh project item-edit \
+            --project-id "PVT_kwDOBCxI8c4Bbg8_" \
+            --id "$ITEM_ID" \
+            --field-id "PVTSSF_lADOBCxI8c4Bbg8_zhWQ9SY" \
+            --single-select-option-id "2cd48e0f"
+
+      - name: Add PR to kanban
+        if: inputs.pr_url != ''
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_URL: ${{ inputs.pr_url }}
+        run: |
+          ITEM_ID=$(gh project item-add 15 --owner zitadel \
+            --url "$PR_URL" --format json | jq -r '.id')
+          gh project item-edit \
+            --project-id "PVT_kwDOBCxI8c4Bbg8_" \
+            --id "$ITEM_ID" \
+            --field-id "PVTSSF_lADOBCxI8c4Bbg8_zhWQ9SY" \
+            --single-select-option-id "2cd48e0f"
