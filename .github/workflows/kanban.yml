@@ -46,8 +46,20 @@ jobs:
             --field-id "PVTSSF_lADOBCxI8c4Bbg8_zhWQ9SY" \
             --single-select-option-id "2cd48e0f"
 
+      - name: Check user team membership
+        id: checkUserMember
+        if: inputs.pr_url != '' && github.actor != 'dependabot[bot]'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          if gh api "orgs/zitadel/teams/engineers/memberships/${{ github.actor }}" >/dev/null 2>&1; then
+            echo "is_engineer=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_engineer=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Add PR to kanban
-        if: inputs.pr_url != ''
+        if: inputs.pr_url != '' && steps.checkUserMember.outputs.is_engineer != 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
           PR_URL: ${{ inputs.pr_url }}
@@ -59,3 +71,10 @@ jobs:
             --id "$ITEM_ID" \
             --field-id "PVTSSF_lADOBCxI8c4Bbg8_zhWQ9SY" \
             --single-select-option-id "2cd48e0f"
+
+      - name: Add community label
+        if: inputs.pr_url != '' && steps.checkUserMember.outputs.is_engineer != 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_URL: ${{ inputs.pr_url }}
+        run: gh pr edit "$PR_URL" --add-label os-contribution
